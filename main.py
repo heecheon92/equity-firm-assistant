@@ -1,9 +1,4 @@
-from src import init
-
-
-def main():
-    init.setup()
-    print("Hello from my-equity-firm-assistant!")
+from src.my_equity_firm_assistant import main
 
 
 if __name__ == "__main__":
