@@ -1,6 +1,6 @@
 from .bootstrap import setup
-from agents import RunConfig, Runner, trace
-from .agent import pe_concierge
+from agents import InputGuardrailTripwireTriggered, RunConfig, Runner, trace
+from .agent import pe_concierge, pe_concierge_guarded
 
 DEFAULT_QUERY = (
     "We're looking at a mid-market healthcare IT company with $30M revenue. "
@@ -18,12 +18,24 @@ async def run_demo(query: str = DEFAULT_QUERY) -> str:
 
 async def main() -> None:
     setup()
+
+    query = "What's the best pizza in NYC?"
     with trace("PE Deal Inquiry"):
         result = await Runner.run(
             pe_concierge,
-            "Draft a follow-up email to a founder after our intro call"
+            query
         )
-        print(f"Response: {result.final_output[:300]}...")
+        print(f"Response pe_concierge: {result.final_output[:300]}...")
+
+        try:
+            result = await Runner.run(
+                pe_concierge_guarded,
+                query
+            )
+            print(f"  ✅ PASSED (unexpected) Response pe_concierge_guarded: {result.final_output[:300]}...")
+        except InputGuardrailTripwireTriggered:
+            print("  ❌ BLOCKED by pe_concierge_guarded (as expected)")
+
 
     # View your trace in the OpenAI dashboard - you'll see the full execution flow:
     # Agent reasoning → Tool calls → Responses → Handoffs (if any)
